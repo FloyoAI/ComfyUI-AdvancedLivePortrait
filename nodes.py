@@ -525,8 +525,10 @@ def logging_time(original_fn):
 
 #exp_data_dir = os.path.join(current_directory, "exp_data")
 exp_data_dir = os.path.join(folder_paths.output_directory, "exp_data")
-if not os.path.isdir(exp_data_dir):
+
+def _ensure_exp_data_dir():
     os.makedirs(exp_data_dir, exist_ok=True)
+
 class SaveExpData:
     @classmethod
     def INPUT_TYPES(s):
@@ -546,6 +548,7 @@ class SaveExpData:
         if save_exp == None or file_name == "":
             return file_name
 
+        _ensure_exp_data_dir()
         with open(os.path.join(exp_data_dir, file_name + ".exp"), "wb") as f:
             dill.dump(save_exp, f)
 
@@ -554,6 +557,7 @@ class SaveExpData:
 class LoadExpData:
     @classmethod
     def INPUT_TYPES(s):
+        _ensure_exp_data_dir()
         file_list = [os.path.splitext(file)[0] for file in os.listdir(exp_data_dir) if file.endswith('.exp')]
         return {"required": {
             "file_name": (sorted(file_list, key=str.lower),),
